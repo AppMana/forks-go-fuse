@@ -33,8 +33,12 @@ jobs:
       - name: Build all packages
         run: go build ./...
       - name: Allow allow_other for fuse tests
-        run: echo user_allow_other | sudo tee -a /etc/fuse.conf
+        run: |
+          echo user_allow_other | sudo tee -a /etc/fuse.conf
+          if [ -f /etc/apparmor.d/fusermount3 ]; then
+            sudo apparmor_parser -R /etc/apparmor.d/fusermount3 || true
+          fi
       - name: Test fuse package
-        run: sudo -E env "PATH=$PATH" go test -count=1 ./fuse
+        run: go test -count=1 ./fuse
       - name: Test fs package
         run: sudo -E env "PATH=$PATH" go test -count=1 -timeout 10m ./fs
