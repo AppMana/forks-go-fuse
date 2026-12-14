@@ -1,8 +1,8 @@
+//go:build !windows
+
 // Copyright 2024 the Go-FUSE Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
-
-//go:build !windows
 
 package fuse
 
@@ -21,6 +21,9 @@ type protocolServer struct {
 	latencies LatencyMap
 
 	kernelSettings InitIn
+
+	// initOut is a copy of the INIT reply, see Server.Dev.
+	initOut InitOut
 
 	opts *MountOptions
 

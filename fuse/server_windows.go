@@ -4,35 +4,54 @@
 
 package fuse
 
-import "errors"
+import (
+	"context"
+	"fmt"
+)
 
-// Server is a compile-only stub on Windows. The FUSE kernel protocol
-// server cannot run on Windows; filesystems built on the fuse types
-// (e.g. a WinFsp adapter) are served by other means. The stub exists so
-// that RawFileSystem.Init(*Server) and code holding a *Server compile.
+// Server exists on Windows only so that RawFileSystem implementations, whose
+// Init takes one, compile. There is no FUSE kernel transport here: mount
+// through a Windows filesystem driver and drive the RawFileSystem directly.
 type Server struct{}
 
-var errServerNotSupported = errors.New("fuse: Server is not supported on windows")
-
-// NewServer always fails on Windows.
 func NewServer(fs RawFileSystem, mountPoint string, opts *MountOptions) (*Server, error) {
-	return nil, errServerNotSupported
+	return nil, fmt.Errorf("fuse: no kernel transport on windows")
 }
 
 func (ms *Server) Serve() {}
 
 func (ms *Server) Wait() {}
 
-func (ms *Server) WaitMount() error { return errServerNotSupported }
+func (ms *Server) WaitMount() error { return fmt.Errorf("fuse: no kernel transport on windows") }
 
-func (ms *Server) Unmount() error { return errServerNotSupported }
+func (ms *Server) Unmount() error { return fmt.Errorf("fuse: no kernel transport on windows") }
 
-func (ms *Server) InodeNotify(node uint64, off int64, length int64) Status { return OK }
-
-func (ms *Server) EntryNotify(parent uint64, name string) Status { return OK }
-
-func (ms *Server) DeleteNotify(parent uint64, child uint64, name string) Status { return OK }
-
-func (ms *Server) InodeNotifyStoreCache(node uint64, offset int64, data []byte) Status { return OK }
+func (ms *Server) SetDebug(dbg bool) {}
 
 func (ms *Server) KernelSettings() *InitIn { return &InitIn{} }
+
+// The kernel holds no cache to invalidate, so the notify calls are no-ops.
+
+func (ms *Server) InodeNotify(node uint64, off int64, length int64) Status { return ENOSYS }
+
+func (ms *Server) InodeNotifyStoreCache(node uint64, offset int64, data []byte) Status {
+	return ENOSYS
+}
+
+func (ms *Server) InodeRetrieveCache(node uint64, offset int64, dest []byte) (int, Status) {
+	return 0, ENOSYS
+}
+
+func (ms *Server) EntryNotify(parent uint64, name string) Status { return ENOSYS }
+
+func (ms *Server) DeleteNotify(parent uint64, child uint64, name string) Status { return ENOSYS }
+
+func (ms *Server) Start() error { return fmt.Errorf("fuse: no kernel transport on windows") }
+
+func (ms *Server) Stop(ctx context.Context) error {
+	return fmt.Errorf("fuse: no kernel transport on windows")
+}
+
+func (ms *Server) Shutdown(ctx context.Context) error {
+	return fmt.Errorf("fuse: no kernel transport on windows")
+}

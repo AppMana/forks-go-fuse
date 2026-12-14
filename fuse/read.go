@@ -24,4 +24,3 @@ func (r *readResultData) Bytes(buf []byte) ([]byte, Status) {
 func ReadResultData(b []byte) ReadResult {
 	return &readResultData{b}
 }
-

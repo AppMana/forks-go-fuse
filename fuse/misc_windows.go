@@ -1,4 +1,9 @@
+// Copyright 2016 the Go-FUSE Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
 package fuse
 
-// Linux UTIME_OMIT; the Windows syscall package does not define it.
-const _UTIME_OMIT = 0x3ffffffe
+// Value borrowed from Linux. Windows never runs the request path that
+// consults it; it exists so the shared code compiles.
+const _UTIME_OMIT = (1 << 30) - 2

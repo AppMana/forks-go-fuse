@@ -1,8 +1,8 @@
+//go:build !windows
+
 // Copyright 2016 the Go-FUSE Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
-
-//go:build !windows
 
 package fuse
 
@@ -121,6 +121,9 @@ func doInit(server *protocolServer, req *request) {
 	if server.opts.EnableAsyncDio {
 		kernelFlags |= CAP_ASYNC_DIO
 	}
+	if server.opts.EnableExportSupport {
+		kernelFlags |= input.Flags64() & CAP_EXPORT_SUPPORT
+	}
 
 	if server.opts.ExplicitDataCacheControl {
 		// we don't want CAP_AUTO_INVAL_DATA even if we cannot go into fully explicit mode
@@ -170,6 +173,7 @@ func doInit(server *protocolServer, req *request) {
 	if out.Minor > input.Minor {
 		out.Minor = input.Minor
 	}
+	server.initOut = *out
 
 	req.status = OK
 }

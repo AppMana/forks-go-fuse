@@ -6,15 +6,10 @@ package fuse
 
 import "syscall"
 
-// Windows is a compile-only target for this package: the FUSE kernel
-// protocol server never runs on Windows. These definitions exist so
-// that filesystem implementations layered on the fuse types (e.g. a
-// WinFsp adapter) can build with GOOS=windows.
 const (
 	ENODATA = Status(syscall.ENODATA)
-	// ENOATTR is an alias for ENODATA on Linux; Windows syscall has no
-	// ENOATTR, so mirror the Linux aliasing.
-	ENOATTR = Status(syscall.ENODATA)
+	// Windows has no ENOATTR; alias it as Linux does.
+	ENOATTR = ENODATA
 
 	// EREMOTEIO Remote I/O error
 	EREMOTEIO = Status(syscall.EREMOTEIO)
