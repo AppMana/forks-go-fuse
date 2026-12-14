@@ -35,6 +35,6 @@ jobs:
       - name: Allow allow_other for fuse tests
         run: echo user_allow_other | sudo tee -a /etc/fuse.conf
       - name: Test fuse package
-        run: go test -count=1 ./fuse
+        run: sudo -E env "PATH=$PATH" go test -count=1 ./fuse
       - name: Test fs package
         run: sudo -E env "PATH=$PATH" go test -count=1 -timeout 10m ./fs
